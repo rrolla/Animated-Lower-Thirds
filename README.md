@@ -53,8 +53,8 @@ checked) or the source is not loaded.
 - **Look** – style (Hexagon / Mirror ball / Poster), top or bottom, alignment, size, distance from
   the edges, colours, fonts, uppercase, animated background.
 - **Manage** – reorder, clear, delete.
-- **Settings** – default timing, the preview, hotkeys, and backup (export / import / reset).
-- The **preview** shows the lower third you are editing without putting it on air.
+- **Settings** – default timing, hotkeys, and backup (export / import / reset).
+- The **preview** shows the lower third you are editing without putting it on air. **Hide** / **Show** on its bar folds it away; the choice is remembered.
 
 Text edited while a lower third is on screen cross-fades in after you stop typing.
 Switches are never saved, so nothing goes on air by itself when OBS starts.

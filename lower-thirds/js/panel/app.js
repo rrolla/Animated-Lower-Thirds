@@ -37,7 +37,7 @@
         <p v-if="store.view.saveError" class="notice notice--error" role="alert">{{ store.view.saveError }}</p>
 
         <settings-panel v-if="settingsOpen"></settings-panel>
-        <preview-pane v-if="store.state.settings.showPreview"></preview-pane>
+        <preview-pane></preview-pane>
 
         <lower-third-card v-for="(lowerThird, index) in store.state.lowerThirds" :key="lowerThird.id"
                           :lower-third="lowerThird" :index="index"></lower-third-card>

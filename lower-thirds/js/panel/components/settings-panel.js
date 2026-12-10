@@ -69,7 +69,6 @@
         <alt-timing-fields :timing="store.state.defaults"></alt-timing-fields>
 
         <h2>Panel</h2>
-        <alt-switch v-model="store.state.settings.showPreview">Show the preview</alt-switch>
         <alt-switch v-model="store.state.settings.hotkeys">OBS hotkeys</alt-switch>
         <p class="hint">Hotkeys need the script <code>hotkeys/lower-thirds-hotkeys.lua</code> added in OBS under Tools → Scripts.</p>
 
