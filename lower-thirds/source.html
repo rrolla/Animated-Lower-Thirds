@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lower Thirds – Source</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/source.css">
+</head>
+<body>
+  <!-- OBS browser source. Add ?preview to draw the panel preview instead of the live output. -->
+  <div id="stage" class="stage"></div>
+
+  <script src="js/shared/channel.js"></script>
+  <script src="js/source/renderer.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const isPreview = new URLSearchParams(location.search).has('preview');
+      const messageType = isPreview ? 'preview' : 'render';
+      const renderer = ALT.createRenderer(document.getElementById('stage'));
+
+      const channel = ALT.channel.open((message) => {
+        if (message.type === messageType && Array.isArray(message.items)) {
+          renderer.render(message.items);
+        } else if (message.type === 'ping') {
+          // Lets the panel show whether a source is listening.
+          channel.send({ type: 'pong', preview: isPreview });
+        }
+      });
+
+      // Ask the panel for the current state (it may have been open for hours).
+      channel.send({ type: 'hello', preview: isPreview });
+    })();
+  </script>
+</body>
+</html>

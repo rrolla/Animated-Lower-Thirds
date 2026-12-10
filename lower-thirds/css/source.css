@@ -1,0 +1,661 @@
+/*
+ * Browser source: the Disconakts lower thirds.
+ *
+ * Three styles share one layout and one animation:
+ *   .lt--style-hexagon   spinning hexagon facets            (names)
+ *   .lt--style-ball      glowing mirror ball with a grid    (uzsaucieni)
+ *   .lt--style-poster    dark violet with a tiled mirror ball, glints and
+ *                        reflections, after the DiscoNakts 2026 poster
+ *
+ * Everything is sized in em of --lt-size and timed as a fraction of
+ * --lt-duration, so the panel only sets a handful of variables
+ * (see applyLook in js/source/renderer.js).
+ *
+ * Animation is done with transitions between two states:
+ *   .lt              hidden  (rules here also describe how it LEAVES)
+ *   .lt.is-visible   shown   (rules here also describe how it ENTERS)
+ *
+ * Lengths written as calc(Xem / var(--lt-*-scale)) are "X em of the base
+ * size" on an element whose own font is scaled.
+ */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---- variables ----------------------------------------------------------- */
+
+.lt {
+  /* set from the panel */
+  --lt-size: 24px;
+  --lt-offset-x: 64px;
+  --lt-offset-y: 64px;
+  --lt-from: #6200ea;
+  --lt-to: #ea3393;
+  --lt-text: #ffffff;
+  --lt-name-font: 'Poppins', system-ui, sans-serif;
+  --lt-info-font: 'Open Sans', system-ui, sans-serif;
+  --lt-duration: 3000ms;
+
+  /* text sizes, as multiples of --lt-size */
+  --lt-name-scale: 1.9;
+  --lt-location-scale: 0.7;
+  --lt-info-scale: 1.1;
+
+  /* layout, in em of --lt-size */
+  --lt-pad-top: 0.6em;
+  --lt-pad-bottom: 0.1em;
+  --lt-pad-end: 0em;
+  --lt-row-gap: 0.375em;
+  --lt-headline-gap: 1.2em;
+  --lt-name-indent: 2.3em;
+  --lt-info-indent: 1.5em;
+  --lt-min-width: 14em;
+
+  /* the soft box behind each text */
+  --lt-box-radius: 0.17em;
+  --lt-box-blur: 0.17em;
+  --lt-name-box: rgba(0, 0, 0, 0.2);
+  --lt-small-box: rgba(0, 0, 0, 0.15);
+
+  /* the decoration behind the text */
+  --lt-decor-size: 35em;
+  --lt-decor-anchor: 90%;
+  --lt-decor-opacity: 0.9;
+  --lt-decor-travel: 10em;
+  --lt-decor-spin: 6s;
+  --lt-decor-pulse: 2s;
+  --lt-hexagon: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  --lt-hexagon-stripe: 3.333em;
+  --lt-ball-grid: 1.667em;
+  --lt-ball-line: rgba(255, 255, 255, 0.7);
+  --lt-ball-fade: radial-gradient(circle at center, transparent 0%, rgba(0, 0, 0, 0.5) 50%, #000 100%);
+
+  /* choreography, as fractions of --lt-duration */
+  --lt-ease-wipe: cubic-bezier(0.19, 0.76, 0.32, 1);
+  --lt-ease-text: cubic-bezier(0.4, 0, 0.2, 1);
+  --lt-in-bar: calc(var(--lt-duration) * 0.7);
+  --lt-in-decor: calc(var(--lt-duration) * 0.45);
+  --lt-in-decor-delay: calc(var(--lt-duration) * 0.05);
+  --lt-in-text: calc(var(--lt-duration) * 0.6);
+  --lt-in-name-delay: calc(var(--lt-duration) * 0.3);
+  --lt-in-location-delay: calc(var(--lt-duration) * 0.36);
+  --lt-in-info-delay: calc(var(--lt-duration) * 0.4);
+  --lt-out-text: calc(var(--lt-duration) * 0.4);
+  --lt-out-text-stagger: calc(var(--lt-duration) * 0.05);
+  --lt-out-bar: calc(var(--lt-duration) * 0.6);
+  --lt-out-bar-delay: calc(var(--lt-duration) * 0.3);
+  --lt-swap: 220ms; /* keep in sync with SWAP_FADE_MS in renderer.js */
+
+  /* per alignment, overridden below */
+  --lt-clip-hidden: inset(0 100% 0 0);
+  --lt-text-hidden: translateX(-130%);
+  --lt-decor-shift: var(--lt-decor-travel);
+}
+
+/* ---- box and alignment --------------------------------------------------- */
+
+.lt {
+  position: absolute;
+  bottom: var(--lt-offset-y);
+  box-sizing: border-box;
+  min-width: var(--lt-min-width);
+  max-width: calc(100% - 2 * var(--lt-offset-x));
+  font-size: var(--lt-size);
+  line-height: 1;
+  color: var(--lt-text);
+  white-space: nowrap;
+}
+
+.lt--top {
+  top: var(--lt-offset-y);
+  bottom: auto;
+}
+
+.lt--left {
+  left: var(--lt-offset-x);
+}
+
+.lt--right {
+  right: var(--lt-offset-x);
+  --lt-clip-hidden: inset(0 0 0 100%);
+  --lt-text-hidden: translateX(130%);
+  --lt-decor-anchor: 10%;
+  --lt-decor-shift: calc(var(--lt-decor-travel) * -1);
+}
+
+.lt--center {
+  left: 50%;
+  transform: translateX(-50%);
+  --lt-clip-hidden: inset(0 50% 0 50%);
+  --lt-text-hidden: translateY(1em);
+  --lt-decor-anchor: 50%;
+  --lt-decor-shift: 0em;
+  --lt-pad-end: 1.5em;
+}
+
+/* Off screen and finished animating: stop painting and stop the spinner. */
+.lt.is-idle {
+  visibility: hidden;
+}
+
+.lt.is-idle .lt__bar::before,
+.lt.is-idle .lt__decor::before,
+.lt.is-idle .lt__decor::after,
+.lt.is-idle .lt__glint {
+  animation-play-state: paused;
+}
+
+/* Used for one frame to jump back to the hidden state (preview replay). */
+.lt.is-resetting,
+.lt.is-resetting * {
+  transition: none !important;
+}
+
+/* ---- bar ----------------------------------------------------------------- */
+
+.lt__bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  clip-path: var(--lt-clip-hidden);
+  transition: clip-path var(--lt-out-bar) var(--lt-ease-wipe) var(--lt-out-bar-delay);
+}
+
+.lt--style-hexagon .lt__bar {
+  background: linear-gradient(135deg, var(--lt-from) 0%, var(--lt-from) 40%, var(--lt-to) 60%, var(--lt-to) 100%);
+}
+
+.lt--style-ball .lt__bar {
+  background: linear-gradient(135deg, var(--lt-from), var(--lt-to));
+}
+
+.lt.is-visible .lt__bar {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--lt-in-bar) var(--lt-ease-wipe);
+}
+
+/* ---- decoration: shared -------------------------------------------------- */
+
+/*
+ * A big square centred on a point near the far end of the bar. The bar clips
+ * it, so only a horizontal slice through its middle is ever seen.
+ */
+.lt__decor {
+  position: absolute;
+  top: 50%;
+  left: var(--lt-decor-anchor);
+  width: var(--lt-decor-size);
+  height: var(--lt-decor-size);
+  margin: calc(var(--lt-decor-size) / -2) 0 0 calc(var(--lt-decor-size) / -2);
+  opacity: 0;
+  transform: translateX(var(--lt-decor-shift)) scale(0.8);
+  transition:
+    opacity var(--lt-out-text) var(--lt-ease-text),
+    transform var(--lt-out-text) var(--lt-ease-text);
+}
+
+.lt.is-visible .lt__decor {
+  opacity: var(--lt-decor-opacity);
+  transform: none;
+  transition:
+    opacity var(--lt-in-decor) var(--lt-ease-wipe) var(--lt-in-decor-delay),
+    transform var(--lt-in-decor) var(--lt-ease-wipe) var(--lt-in-decor-delay);
+}
+
+.lt__decor::before,
+.lt__decor::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/* the spinning pattern */
+.lt__decor::before {
+  mix-blend-mode: screen;
+  animation: lt-decor-spin var(--lt-decor-spin) linear infinite;
+}
+
+/* a slow breathing highlight */
+.lt__decor::after {
+  animation: lt-decor-pulse var(--lt-decor-pulse) ease-in-out infinite;
+}
+
+.lt--plain .lt__decor {
+  display: none;
+}
+
+/* Only the poster style has glints (see below). */
+.lt__glint {
+  display: none;
+}
+
+@keyframes lt-decor-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lt-decor-pulse {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+}
+
+/* ---- decoration: hexagon facets ------------------------------------------ */
+
+.lt--style-hexagon .lt__decor {
+  clip-path: var(--lt-hexagon);
+  background:
+    linear-gradient(135deg, rgba(98, 0, 234, 0.1) 0%, rgba(98, 0, 234, 0.25) 40%, rgba(234, 51, 147, 0.25) 60%, rgba(234, 51, 147, 0.1) 100%),
+    linear-gradient(45deg, rgba(98, 0, 234, 0) 0%, rgba(98, 0, 234, 0.15) 40%, rgba(234, 51, 147, 0.15) 60%, rgba(234, 51, 147, 0) 100%);
+}
+
+/* The pattern is a hexagon too, so its corners sweep across the facets as it turns. */
+.lt--style-hexagon .lt__decor::before {
+  clip-path: var(--lt-hexagon);
+  background:
+    linear-gradient(60deg, transparent 35%, var(--lt-from) 45%, var(--lt-from) 55%, transparent 65%),
+    linear-gradient(-60deg, transparent 35%, var(--lt-to) 45%, var(--lt-to) 55%, transparent 65%);
+  background-size: var(--lt-hexagon-stripe) var(--lt-hexagon-stripe);
+  opacity: 0.4;
+}
+
+.lt--style-hexagon .lt__decor::after {
+  clip-path: var(--lt-hexagon);
+  background: linear-gradient(135deg, rgba(98, 0, 234, 0.05), rgba(234, 51, 147, 0.07), rgba(98, 0, 234, 0.05));
+}
+
+/* ---- decoration: mirror ball --------------------------------------------- */
+
+/* A white ball that is clear in the middle and bright at the rim. */
+.lt--style-ball .lt__decor {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.5) 50%, #fff 100%),
+    radial-gradient(circle at center, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.9) 100%);
+  box-shadow: inset 0 0 1.25em rgba(255, 255, 255, 0.8);
+  -webkit-mask-image: var(--lt-ball-fade);
+  mask-image: var(--lt-ball-fade);
+}
+
+/* the mirror tiles: a grid of thin lines, slowly turning */
+.lt--style-ball .lt__decor::before {
+  background:
+    linear-gradient(90deg, transparent 45%, var(--lt-ball-line) 45%, var(--lt-ball-line) 55%, transparent 55%),
+    linear-gradient(0deg, transparent 45%, var(--lt-ball-line) 45%, var(--lt-ball-line) 55%, transparent 55%);
+  background-size: var(--lt-ball-grid) var(--lt-ball-grid);
+  opacity: 0.8;
+  -webkit-mask-image: var(--lt-ball-fade);
+  mask-image: var(--lt-ball-fade);
+}
+
+.lt--style-ball .lt__decor::after {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+}
+
+/* ---- style: poster ------------------------------------------------------- */
+
+.lt--style-poster {
+  --lt-poster-night: #14031f;
+  --lt-poster-tile: 0.8em;
+  /* The tile pattern repeats every 15 tiles (3 x 5), so rolling by that much loops seamlessly. */
+  --lt-poster-loop: calc(var(--lt-poster-tile) * 15);
+  --lt-poster-roll: 26s;
+  --lt-poster-drift: 11s; /* how long a reflection takes to cross one loop */
+  --lt-poster-grout: 0.07em;
+  --lt-decor-size: 9.5em;
+  --lt-decor-opacity: 1;
+  --lt-pad-bottom: 0.5em;
+  --lt-pad-end: 0.9em;
+}
+
+/* The whole ball should be recognisable, so it sits a little further in. */
+.lt--style-poster.lt--left {
+  --lt-decor-anchor: 84%;
+}
+
+.lt--style-poster.lt--right {
+  --lt-decor-anchor: 16%;
+}
+
+.lt--style-poster .lt__bar {
+  background: linear-gradient(120deg, var(--lt-poster-night) 0%, var(--lt-from) 65%, var(--lt-to) 170%);
+}
+
+/* The mirror ball: a circle that hides everything outside it. */
+.lt--style-poster .lt__decor {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Square mirror tiles rolling sideways, which reads as the ball turning. */
+.lt--style-poster .lt__decor::before {
+  right: calc(var(--lt-poster-loop) * -1);
+  mix-blend-mode: normal;
+  background:
+    repeating-linear-gradient(90deg, var(--lt-poster-night) 0, var(--lt-poster-night) var(--lt-poster-grout), transparent var(--lt-poster-grout), transparent var(--lt-poster-tile)),
+    repeating-linear-gradient(0deg, var(--lt-poster-night) 0, var(--lt-poster-night) var(--lt-poster-grout), transparent var(--lt-poster-grout), transparent var(--lt-poster-tile)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0, rgba(255, 255, 255, 0.28) var(--lt-poster-tile), transparent var(--lt-poster-tile), transparent calc(var(--lt-poster-tile) * 3)),
+    repeating-linear-gradient(0deg, rgba(20, 3, 31, 0.4) 0, rgba(20, 3, 31, 0.4) var(--lt-poster-tile), transparent var(--lt-poster-tile), transparent calc(var(--lt-poster-tile) * 2)),
+    repeating-linear-gradient(90deg, transparent 0, transparent calc(var(--lt-poster-tile) * 2), rgba(20, 3, 31, 0.35) calc(var(--lt-poster-tile) * 2), rgba(20, 3, 31, 0.35) calc(var(--lt-poster-tile) * 3), transparent calc(var(--lt-poster-tile) * 3), transparent calc(var(--lt-poster-tile) * 5)),
+    repeating-linear-gradient(0deg, transparent 0, transparent var(--lt-poster-tile), rgba(255, 255, 255, 0.16) var(--lt-poster-tile), rgba(255, 255, 255, 0.16) calc(var(--lt-poster-tile) * 2), transparent calc(var(--lt-poster-tile) * 2), transparent calc(var(--lt-poster-tile) * 3)),
+    linear-gradient(var(--lt-to), var(--lt-to));
+  animation-name: lt-poster-roll;
+  animation-duration: var(--lt-poster-roll);
+}
+
+/* Light from the upper left and a dark rim make the flat tiles look round. */
+.lt--style-poster .lt__decor::after {
+  background:
+    radial-gradient(circle at 34% 34%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 42% 42%, rgba(20, 3, 31, 0) 30%, rgba(20, 3, 31, 0.55) 62%, rgba(20, 3, 31, 0.92) 100%);
+  animation: none;
+}
+
+@keyframes lt-poster-roll {
+  to {
+    transform: translateX(calc(var(--lt-poster-loop) * -1));
+  }
+}
+
+/*
+ * Glints: four-pointed stars that flare up on the ball, one after another.
+ * Each one gets its place (--x, --y), size and rhythm below.
+ */
+.lt--style-poster .lt__glint {
+  --glint-size: 1.8em;
+  display: block;
+  position: absolute;
+  z-index: 1; /* above the shading */
+  top: var(--y);
+  left: var(--x);
+  width: var(--glint-size);
+  height: var(--glint-size);
+  margin: calc(var(--glint-size) / -2) 0 0 calc(var(--glint-size) / -2);
+  background:
+    radial-gradient(ellipse 50% 5% at center, #fff 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 5% 50% at center, #fff 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle at center, #fff 0%, var(--lt-to) 12%, rgba(255, 255, 255, 0) 32%);
+  opacity: 0;
+  animation: lt-poster-glint var(--glint-every, 3.2s) ease-in-out var(--glint-wait, 0s) infinite;
+}
+
+.lt--style-poster .lt__glint:nth-child(1) {
+  --x: 30%;
+  --y: 36%;
+}
+
+.lt--style-poster .lt__glint:nth-child(2) {
+  --x: 62%;
+  --y: 28%;
+  --glint-size: 1.3em;
+  --glint-every: 2.6s;
+  --glint-wait: 0.9s;
+}
+
+.lt--style-poster .lt__glint:nth-child(3) {
+  --x: 46%;
+  --y: 64%;
+  --glint-size: 1.5em;
+  --glint-every: 3.8s;
+  --glint-wait: 1.7s;
+}
+
+.lt--style-poster .lt__glint:nth-child(4) {
+  --x: 74%;
+  --y: 56%;
+  --glint-every: 4.4s;
+  --glint-wait: 0.4s;
+}
+
+.lt--style-poster .lt__glint:nth-child(5) {
+  --x: 18%;
+  --y: 60%;
+  --glint-size: 1.1em;
+  --glint-every: 2.9s;
+  --glint-wait: 2.3s;
+}
+
+/* Dark most of the time, then a quick flare with a small turn. */
+@keyframes lt-poster-glint {
+  0%,
+  55%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1) rotate(25deg);
+  }
+}
+
+/*
+ * Reflections: spots of light thrown by the ball, drifting along the bar.
+ * The layer is one loop wider than the bar and slides by exactly one loop.
+ */
+.lt--style-poster .lt__bar::before {
+  --spot: rgba(255, 255, 255, 0.85);
+  --spot-pink: rgba(255, 170, 245, 0.8);
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(var(--lt-poster-loop) * -1);
+  background:
+    radial-gradient(ellipse 0.5em 0.32em at 8% 24%, var(--spot) 0%, transparent 100%),
+    radial-gradient(ellipse 0.34em 0.22em at 21% 74%, var(--spot-pink) 0%, transparent 100%),
+    radial-gradient(ellipse 0.6em 0.36em at 36% 44%, var(--spot-pink) 0%, transparent 100%),
+    radial-gradient(ellipse 0.3em 0.2em at 49% 86%, var(--spot) 0%, transparent 100%),
+    radial-gradient(ellipse 0.44em 0.28em at 61% 14%, var(--spot-pink) 0%, transparent 100%),
+    radial-gradient(ellipse 0.54em 0.34em at 76% 62%, var(--spot) 0%, transparent 100%),
+    radial-gradient(ellipse 0.3em 0.2em at 90% 34%, var(--spot) 0%, transparent 100%);
+  background-size: var(--lt-poster-loop) 100%;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity var(--lt-out-text) var(--lt-ease-text);
+  animation: lt-poster-reflections var(--lt-poster-drift) linear infinite;
+}
+
+.lt--style-poster.is-visible .lt__bar::before {
+  opacity: 0.35;
+  transition: opacity var(--lt-in-text) var(--lt-ease-text) var(--lt-in-name-delay);
+}
+
+.lt--style-poster.lt--plain .lt__bar::before {
+  display: none;
+}
+
+@keyframes lt-poster-reflections {
+  to {
+    transform: translateX(var(--lt-poster-loop));
+  }
+}
+
+/* Type: white with a glow in the accent colour; the location is a wide-spaced caption. */
+.lt--style-poster .lt__name {
+  text-shadow: 0 0.03em 0.06em rgba(0, 0, 0, 0.5), 0 0 0.3em var(--lt-to);
+}
+
+.lt--style-poster .lt__location {
+  letter-spacing: 0.3em;
+}
+
+.lt--style-poster .lt__info {
+  font-family: var(--lt-name-font);
+  text-shadow: 0 0.04em 0.08em rgba(0, 0, 0, 0.5);
+}
+
+/* ---- text ---------------------------------------------------------------- */
+
+.lt__text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lt-row-gap);
+  padding: var(--lt-pad-top) var(--lt-pad-end) var(--lt-pad-bottom);
+  overflow: hidden; /* text slides in from behind the edge of the bar */
+  transition: opacity var(--lt-swap) ease;
+}
+
+.lt.is-swapping .lt__text {
+  opacity: 0;
+}
+
+.lt__headline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--lt-headline-gap);
+  max-width: 100%;
+}
+
+.lt--right .lt__text {
+  align-items: flex-end;
+}
+
+.lt--right .lt__headline {
+  flex-direction: row-reverse;
+}
+
+.lt--center .lt__text {
+  align-items: center;
+}
+
+/* Each text sits in its own darker, softly blurred box. */
+.lt__name,
+.lt__location,
+.lt__info {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: var(--lt-text-hidden);
+  transition:
+    opacity var(--lt-out-text) var(--lt-ease-text),
+    transform var(--lt-out-text) var(--lt-ease-text);
+}
+
+.lt__name {
+  min-width: 0;
+  padding: calc(0.533em / var(--lt-name-scale)) calc(1.667em / var(--lt-name-scale));
+  border-radius: calc(var(--lt-box-radius) / var(--lt-name-scale));
+  background: var(--lt-name-box);
+  -webkit-backdrop-filter: blur(calc(var(--lt-box-blur) / var(--lt-name-scale)));
+  backdrop-filter: blur(calc(var(--lt-box-blur) / var(--lt-name-scale)));
+  font-family: var(--lt-name-font);
+  font-size: calc(var(--lt-name-scale) * 1em);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0.03em 0.06em rgba(0, 0, 0, 0.5), 0 0 0.28em rgba(255, 255, 255, 0.45);
+  transition-delay: var(--lt-out-text-stagger);
+}
+
+.lt__location {
+  flex: none;
+  padding: calc(0.4em / var(--lt-location-scale)) calc(1em / var(--lt-location-scale));
+  border-radius: calc(var(--lt-box-radius) / var(--lt-location-scale));
+  background: var(--lt-small-box);
+  -webkit-backdrop-filter: blur(calc(var(--lt-box-blur) / var(--lt-location-scale)));
+  backdrop-filter: blur(calc(var(--lt-box-blur) / var(--lt-location-scale)));
+  font-family: var(--lt-name-font);
+  font-size: calc(var(--lt-location-scale) * 1em);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0.06em 0.12em rgba(0, 0, 0, 0.3);
+}
+
+.lt__info {
+  padding: calc(0.4em / var(--lt-info-scale)) calc(1.333em / var(--lt-info-scale));
+  border-radius: calc(var(--lt-box-radius) / var(--lt-info-scale));
+  background: var(--lt-small-box);
+  -webkit-backdrop-filter: blur(calc(var(--lt-box-blur) / var(--lt-info-scale)));
+  backdrop-filter: blur(calc(var(--lt-box-blur) / var(--lt-info-scale)));
+  font-family: var(--lt-info-font);
+  font-size: calc(var(--lt-info-scale) * 1em);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0.04em 0.08em rgba(0, 0, 0, 0.5), 0 0 0.38em rgba(255, 255, 255, 0.4);
+}
+
+/* indents from the edge the lower third is attached to */
+.lt--left .lt__headline {
+  margin-left: var(--lt-name-indent);
+}
+
+.lt--left .lt__info {
+  margin-left: calc(var(--lt-info-indent) / var(--lt-info-scale));
+}
+
+.lt--right .lt__headline {
+  margin-right: var(--lt-name-indent);
+}
+
+.lt--right .lt__info {
+  margin-right: calc(var(--lt-info-indent) / var(--lt-info-scale));
+}
+
+.lt--left .lt__headline,
+.lt--right .lt__headline {
+  max-width: calc(100% - var(--lt-name-indent));
+}
+
+.lt--uppercase .lt__name,
+.lt--uppercase .lt__location,
+.lt--uppercase .lt__info {
+  text-transform: uppercase;
+}
+
+.lt.is-visible .lt__name,
+.lt.is-visible .lt__location,
+.lt.is-visible .lt__info {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--lt-in-text) var(--lt-ease-text),
+    transform var(--lt-in-text) var(--lt-ease-text);
+}
+
+.lt.is-visible .lt__name {
+  transition-delay: var(--lt-in-name-delay);
+}
+
+.lt.is-visible .lt__location {
+  transition-delay: var(--lt-in-location-delay);
+}
+
+.lt.is-visible .lt__info {
+  transition-delay: var(--lt-in-info-delay);
+}

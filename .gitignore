@@ -1,2 +1,4 @@
-lower thirds/icon-test.html
 .DS_Store
+node_modules/
+# Written by the OBS hotkey script (and the dev server) on every key press
+lower-thirds/hotkeys/hotkeys-state.js

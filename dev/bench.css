@@ -1,0 +1,143 @@
+/* Test bench layout. Not loaded by OBS. */
+
+:root {
+  --dock-width: 380px;
+  font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size: 13px;
+  color: #d5d9e3;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: #101116;
+}
+
+.bench {
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+}
+
+.bench__stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bench__dock {
+  flex: none;
+  width: var(--dock-width);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bench__dock iframe {
+  flex: 1;
+  width: 100%;
+  border: 1px solid #343846;
+  border-radius: 6px;
+  background: #1b1d24;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+}
+
+.toolbar--wrap {
+  flex-wrap: wrap;
+}
+
+.toolbar__group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.muted {
+  color: #8a91a3;
+}
+
+button,
+select {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid #343846;
+  border-radius: 5px;
+  background: #23262f;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.is-selected {
+  border-color: #b14bff;
+  color: #fff;
+}
+
+/* 16:9 box holding the 1920x1080 iframe, scaled to fit by bench.js. */
+.canvas {
+  position: relative;
+  width: 100%;
+  max-width: calc((100vh - 110px) * 16 / 9);
+  overflow: hidden;
+  border: 1px solid #343846;
+  border-radius: 6px;
+}
+
+.canvas::before {
+  content: '';
+  display: block;
+  padding-top: 56.25%;
+}
+
+.canvas iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  /* Same scheme as the source page; otherwise the browser gives the iframe a white background. */
+  color-scheme: light;
+}
+
+.canvas[data-backdrop='video'] {
+  background:
+    radial-gradient(ellipse at 30% 35%, #6f7f96 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 60%, #8a6a58 0%, transparent 50%),
+    linear-gradient(160deg, #2a3442, #15181f);
+}
+
+.canvas[data-backdrop='checker'] {
+  background-color: #2a2d36;
+  background-image:
+    linear-gradient(45deg, #3a3e4a 25%, transparent 25%, transparent 75%, #3a3e4a 75%),
+    linear-gradient(45deg, #3a3e4a 25%, transparent 25%, transparent 75%, #3a3e4a 75%);
+  background-position: 0 0, 12px 12px;
+  background-size: 24px 24px;
+}
+
+.canvas[data-backdrop='dark'] {
+  background: #0b0c10;
+}
+
+.canvas[data-backdrop='light'] {
+  background: #e9ebf0;
+}
+
+.canvas[data-backdrop='green'] {
+  background: #00b140;
+}

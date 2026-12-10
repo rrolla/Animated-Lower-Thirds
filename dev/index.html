@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lower Thirds – Test Bench</title>
+  <link rel="stylesheet" href="/dev/bench.css">
+</head>
+<body>
+  <!--
+    Test bench: stands in for OBS. Left: the browser source on a 1920x1080
+    canvas. Right: the control panel at dock width. Both are the exact pages
+    OBS loads, talking over the same BroadcastChannel.
+  -->
+  <main class="bench">
+    <section class="bench__stage">
+      <div class="toolbar">
+        <strong>Browser source</strong>
+        <span class="muted">1920 × 1080</span>
+        <span class="toolbar__group" id="backdrops" role="group" aria-label="Backdrop">
+          <button type="button" data-backdrop="video" class="is-selected">Video</button>
+          <button type="button" data-backdrop="checker">Transparent</button>
+          <button type="button" data-backdrop="dark">Dark</button>
+          <button type="button" data-backdrop="light">Light</button>
+          <button type="button" data-backdrop="green">Green</button>
+        </span>
+        <button type="button" id="reload-source">Reload source</button>
+      </div>
+
+      <div class="canvas" id="canvas" data-backdrop="video">
+        <iframe id="source" src="/lower-thirds/source.html" title="Browser source" width="1920" height="1080" tabindex="-1"></iframe>
+      </div>
+
+      <div class="toolbar toolbar--wrap">
+        <strong>Simulate OBS hotkeys</strong>
+        <span class="muted">turn on “OBS hotkeys” in the panel settings first</span>
+        <span class="toolbar__group" id="hotkeys">
+          <button type="button" data-action="master">Output on/off</button>
+          <button type="button" data-action="toggle:1">Toggle LT 1</button>
+          <button type="button" data-action="toggle:2">Toggle LT 2</button>
+          <button type="button" data-action="next:1">Next preset LT 1</button>
+          <button type="button" data-action="preset:1:1">LT 1 preset 1</button>
+          <button type="button" data-action="preset:1:2">LT 1 preset 2</button>
+        </span>
+      </div>
+    </section>
+
+    <aside class="bench__dock">
+      <div class="toolbar">
+        <strong>Control panel (dock)</strong>
+        <label class="muted">width
+          <select id="dock-width">
+            <option value="300">300</option>
+            <option value="380" selected>380</option>
+            <option value="480">480</option>
+          </select>
+        </label>
+      </div>
+      <iframe id="panel" src="/lower-thirds/panel.html" title="Control panel"></iframe>
+    </aside>
+  </main>
+
+  <script src="/dev/bench.js"></script>
+</body>
+</html>
