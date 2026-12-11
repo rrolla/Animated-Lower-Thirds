@@ -252,6 +252,7 @@
       settings: {
         showPreview: bool(settings.showPreview, true),
         hotkeys: bool(settings.hotkeys, false),
+        checkUpdates: bool(settings.checkUpdates, true),
       },
       supporters: normalizeSupporters(source.supporters),
       lowerThirds,

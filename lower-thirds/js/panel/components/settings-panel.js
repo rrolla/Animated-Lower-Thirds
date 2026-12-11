@@ -72,6 +72,14 @@
         <alt-switch v-model="store.state.settings.hotkeys">OBS hotkeys</alt-switch>
         <p class="hint">Hotkeys need the script <code>hotkeys/lower-thirds-hotkeys.lua</code> added in OBS under Tools → Scripts.</p>
 
+        <h2>Updates</h2>
+        <alt-switch v-model="store.state.settings.checkUpdates">Check GitHub for a newer version</alt-switch>
+        <p class="hint">
+          Installed: version {{ store.installed ? store.installed.version : 'unknown' }}.
+          <template v-if="store.view.updateAvailable">Version {{ store.view.updateAvailable }} is available.</template>
+          To update, run <code>update.bat</code> in the plugin folder.
+        </p>
+
         <h2>Backup</h2>
         <div class="button-row">
           <button type="button" class="btn" @click="exportBackup">Export</button>

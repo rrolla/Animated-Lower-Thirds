@@ -36,6 +36,11 @@
 
         <p v-if="store.view.saveError" class="notice notice--error" role="alert">{{ store.view.saveError }}</p>
 
+        <p v-if="store.view.updateAvailable" class="notice notice--update" role="status">
+          <strong>Update available: version {{ store.view.updateAvailable }}</strong> (installed: {{ store.installed.version }}).
+          Run <code>update.bat</code> in the plugin folder, then reload this dock and the browser source.
+        </p>
+
         <settings-panel v-if="settingsOpen"></settings-panel>
         <preview-pane></preview-pane>
 

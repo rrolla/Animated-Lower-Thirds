@@ -81,6 +81,11 @@ code {
   background: var(--surface-raised);
 }
 
+.notice--update {
+  border: 1px solid var(--accent);
+  color: var(--text);
+}
+
 .notice--error {
   color: var(--danger);
 }
@@ -165,7 +170,6 @@ input:disabled {
 }
 
 .btn--accent {
-  border-color: var(--accent);
   color: #e6c8ff;
 }
 
@@ -626,7 +630,6 @@ input.card__title:hover {
 }
 
 .show-btn:hover {
-  border-color: var(--accent);
 }
 
 .show-btn.is-on {
@@ -654,7 +657,6 @@ input.card__title:hover {
 }
 
 .chip.is-active {
-  border-color: var(--accent);
   background: #b14bff26;
 }
 

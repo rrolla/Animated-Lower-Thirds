@@ -42,6 +42,20 @@ The panel shows **Source connected** when a browser source answers. If it says
 **No source**, the two pages were opened differently (for example one with "Local file"
 checked) or the source is not loaded.
 
+## Updating
+
+The panel looks on GitHub for a newer version (when it starts, then every six hours) and
+shows **Update available** when there is one. To install it, double-click `update.bat` in
+the plugin folder, then reload the dock and the browser source. Nothing updates by itself.
+
+`update.bat` runs `git pull` when the folder is a git checkout, and otherwise downloads the
+branch as a zip and copies it over the folder. Settings and presets are kept; they live in
+OBS, not in these files. The check can be switched off under Settings → Updates.
+
+When releasing a change, raise the version in `lower-thirds/version.js` and `package.json`:
+the panel only announces a version that is higher than the installed one. The repository
+and branch updates come from are set in `lower-thirds/version.js` and `update.bat`.
+
 ## The control panel
 
 - **Output** switches everything off and on at once.

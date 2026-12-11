@@ -17,6 +17,7 @@
   const TICK_MS = 250;
   const SAVE_DELAY_MS = 300;
   const PING_INTERVAL_MS = 3000;
+  const UPDATE_CHECK_MS = 6 * 60 * 60 * 1000;
   const SOURCE_TIMEOUT_MS = 2.5 * PING_INTERVAL_MS;
   const BROKEN_STATE_KEY = model.STORAGE_KEY + ':unreadable';
 
@@ -40,6 +41,8 @@
       focusedId: state.lowerThirds[0].id,
       previewReplay: 0,
       supportersOn: false,
+      /** A newer version on GitHub ("2.2.0"), or null. */
+      updateAvailable: null,
       sourceSeenAt: 0,
       saveError: '',
     });
@@ -169,6 +172,21 @@
       replaceState(model.createState());
     }
 
+    // ---- updates ----------------------------------------------------------
+
+    const installed = globalThis.ALT_VERSION || null;
+
+    function checkForUpdate() {
+      if (!state.settings.checkUpdates) {
+        view.updateAvailable = null;
+        return Promise.resolve(null);
+      }
+      return ALT.updates.check(installed).then((latest) => {
+        view.updateAvailable = state.settings.checkUpdates ? latest : null;
+        return latest;
+      });
+    }
+
     // ---- hotkeys ----------------------------------------------------------
 
     /** Actions: "master", "supporters", "toggle:N", "next:N", "preset:N:M" (N, M start at 1). */
@@ -265,6 +283,9 @@
         { immediate: true }
       );
 
+      Vue.watch(() => state.settings.checkUpdates, checkForUpdate, { immediate: true });
+      setInterval(checkForUpdate, UPDATE_CHECK_MS);
+
       setInterval(tick, TICK_MS);
       setInterval(() => link.send({ type: 'ping' }), PING_INTERVAL_MS);
       tick();
@@ -296,6 +317,8 @@
       importText,
       resetAll,
       handleHotkey,
+      installed,
+      checkForUpdate,
       start,
     };
   }
