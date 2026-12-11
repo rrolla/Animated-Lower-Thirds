@@ -106,6 +106,22 @@
     return preset;
   }
 
+  /** The presets from `list` (the event's artists) this lower third does not have yet. */
+  function missingPresets(lowerThird, list) {
+    return (Array.isArray(list) ? list : [])
+      .map((item) => model.normalizeContent(item))
+      .filter((content) => hasContent(content))
+      .filter((content) => !lowerThird.presets.some((preset) => sameContent(preset, content)));
+  }
+
+  /** Adds them, as far as there is room. Returns how many were added. */
+  function addPresets(lowerThird, list) {
+    const room = model.MAX_PRESETS - lowerThird.presets.length;
+    const added = missingPresets(lowerThird, list).slice(0, Math.max(0, room));
+    added.forEach((content) => lowerThird.presets.push(Object.assign({ id: model.createId('preset') }, content)));
+    return added.length;
+  }
+
   function updateActivePreset(lowerThird) {
     const preset = activePreset(lowerThird);
     if (preset) Object.assign(preset, lowerThird.content);
@@ -156,6 +172,8 @@
     presetIsDirty,
     canSavePreset,
     savePreset,
+    missingPresets,
+    addPresets,
     updateActivePreset,
     loadPreset,
     deletePreset,

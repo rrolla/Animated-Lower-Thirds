@@ -42,6 +42,8 @@
         <lower-third-card v-for="(lowerThird, index) in store.state.lowerThirds" :key="lowerThird.id"
                           :lower-third="lowerThird" :index="index"></lower-third-card>
 
+        <supporters-card></supporters-card>
+
         <button type="button" class="btn btn--wide" :disabled="!canAdd" @click="store.addLowerThird()">+ Add lower third</button>
       </div>
     `,

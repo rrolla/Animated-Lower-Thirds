@@ -290,6 +290,49 @@ input:disabled {
   gap: 6px;
 }
 
+.field--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.field--stacked > span {
+  width: auto;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  font-size: 13px;
+}
+
+.supporter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.supporter__web {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.supporter input.supporter__about {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  margin-left: 21px;
+  font-size: 12px;
+}
+
+.check input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .range input[type='range'] {
   flex: 1;
   min-width: 0;
@@ -541,6 +584,13 @@ input.card__title:hover {
   border-color: var(--border);
 }
 
+/* a card whose name cannot be changed (the supporter line) */
+.card__title--fixed {
+  flex: 1;
+  padding: 0 4px;
+  font-weight: 600;
+}
+
 .status {
   flex: none;
   font-size: 12px;
@@ -560,24 +610,29 @@ input.card__title:hover {
   color: var(--wait);
 }
 
+/* Off: a plain button. On air: filled green, so only a live one looks lit. */
 .show-btn {
   flex: none;
   min-width: 64px;
   height: var(--control-height);
   padding: 0 12px;
-  border: 0;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
-  color: #fff;
+  background: var(--surface-raised);
+  color: var(--text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
+.show-btn:hover {
+  border-color: var(--accent);
+}
+
 .show-btn.is-on {
-  background: var(--surface-raised);
-  box-shadow: inset 0 0 0 1px var(--live);
-  color: var(--live);
+  border-color: var(--live);
+  background: var(--live);
+  color: #0c1f14;
 }
 
 /* ---- presets ------------------------------------------------------------- */

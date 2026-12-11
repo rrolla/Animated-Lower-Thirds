@@ -142,3 +142,20 @@ test('preview items show only the focused lower third, always visible', () => {
   assert.equal(items[0].replay, 7);
   assert.equal(output.buildPreviewItems(state, 'missing', 0)[0].id, state.lowerThirds[0].id);
 });
+
+test('event artists are added as presets once, up to the limit', () => {
+  const lowerThird = stateWith(1).lowerThirds[0];
+  const artists = [
+    { name: 'DJ A', location: 'Rīga', info: 'Set' },
+    { name: 'DJ B', location: '', info: '' },
+    { name: '', location: '', info: '' },
+  ];
+  assert.equal(actions.missingPresets(lowerThird, artists).length, 2);
+  assert.equal(actions.addPresets(lowerThird, artists), 2);
+  assert.deepEqual(lowerThird.presets.map((preset) => preset.name), ['DJ A', 'DJ B']);
+  assert.equal(actions.addPresets(lowerThird, artists), 0);
+  assert.equal(actions.missingPresets(lowerThird, undefined).length, 0);
+
+  while (lowerThird.presets.length < model.MAX_PRESETS - 1) lowerThird.presets.push({ id: 'x' + lowerThird.presets.length, name: 'n' + lowerThird.presets.length, location: '', info: '' });
+  assert.equal(actions.addPresets(lowerThird, [{ name: 'C' }, { name: 'D' }]), 1);
+});

@@ -39,6 +39,7 @@ local function define(id, label, action)
 end
 
 define("alt_master", "Lower Thirds: output on/off", "master")
+define("alt_supporters", "Lower Thirds: supporter line on/off", "supporters")
 for lt = 1, LOWER_THIRDS do
   define("alt_toggle_" .. lt, "Lower Thirds: show/hide #" .. lt, "toggle:" .. lt)
   define("alt_next_" .. lt, "Lower Thirds: next preset on #" .. lt, "next:" .. lt)

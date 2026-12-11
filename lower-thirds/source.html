@@ -12,17 +12,21 @@
 
   <script src="js/shared/channel.js"></script>
   <script src="js/source/renderer.js"></script>
+  <script src="js/source/ticker.js"></script>
   <script>
     (function () {
       'use strict';
 
       const isPreview = new URLSearchParams(location.search).has('preview');
       const messageType = isPreview ? 'preview' : 'render';
-      const renderer = ALT.createRenderer(document.getElementById('stage'));
+      const stage = document.getElementById('stage');
+      const renderer = ALT.createRenderer(stage);
+      const ticker = ALT.createTicker(stage);
 
       const channel = ALT.channel.open((message) => {
         if (message.type === messageType && Array.isArray(message.items)) {
           renderer.render(message.items);
+          ticker.render(message.ticker);
         } else if (message.type === 'ping') {
           // Lets the panel show whether a source is listening.
           channel.send({ type: 'pong', preview: isPreview });

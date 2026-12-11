@@ -72,6 +72,10 @@
       presetIsDirty() {
         return actions.presetIsDirty(this.lowerThird);
       },
+      /** Artists from event/presets.js that are not among this lower third's presets yet. */
+      eventPresetCount() {
+        return actions.missingPresets(this.lowerThird, globalThis.ALT_EVENT_PRESETS).length;
+      },
       canSavePreset() {
         return actions.canSavePreset(this.lowerThird);
       },
@@ -93,6 +97,9 @@
       presetLabel: actions.presetLabel,
       savePreset() {
         actions.savePreset(this.lowerThird);
+      },
+      addEventPresets() {
+        actions.addPresets(this.lowerThird, globalThis.ALT_EVENT_PRESETS);
       },
       updatePreset() {
         actions.updateActivePreset(this.lowerThird);
@@ -153,6 +160,8 @@
             Update “{{ presetLabel(activePreset) }}”
           </button>
           <button type="button" class="btn btn--small" :disabled="!canSavePreset" @click="savePreset">+ Save as preset</button>
+          <button v-if="eventPresetCount > 0" type="button" class="btn btn--small" title="Adds the artists from event/presets.js as presets"
+                  @click="addEventPresets">+ Event artists ({{ eventPresetCount }})</button>
         </div>
 
         <details class="section">
@@ -173,6 +182,9 @@
             <alt-segmented v-model="lowerThird.look.anchor" :options="anchors" label="Vertical position"></alt-segmented>
             <alt-segmented v-model="lowerThird.look.align" :options="alignments" label="Alignment"></alt-segmented>
             <alt-range v-model="lowerThird.look.size" label="Size" unit=" px" :limits="limits.size"></alt-range>
+            <alt-range v-model="lowerThird.look.nameSize" label="Name size" unit=" %" :limits="limits.lineSize" :step="5"></alt-range>
+            <alt-range v-model="lowerThird.look.locationSize" label="Location size" unit=" %" :limits="limits.lineSize" :step="5"></alt-range>
+            <alt-range v-model="lowerThird.look.infoSize" label="Info size" unit=" %" :limits="limits.lineSize" :step="5"></alt-range>
             <alt-range v-model="lowerThird.look.offsetX" label="From side" unit=" px" :limits="limits.offsetX" :step="4"></alt-range>
             <alt-range v-model="lowerThird.look.offsetY" :label="lowerThird.look.anchor === 'top' ? 'From top' : 'From bottom'" unit=" px" :limits="limits.offsetY" :step="4"></alt-range>
             <div class="colors">

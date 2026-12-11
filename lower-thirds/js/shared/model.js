@@ -27,6 +27,8 @@
     poster: { colorFrom: '#4A0E78', colorTo: '#F23DE0' },
   };
   const ANCHORS = ['bottom', 'top'];
+  /** What the supporter line shows for each supporter. */
+  const SUPPORTER_VIEWS = ['logos', 'names', 'both'];
 
   /** [min, max] for every numeric field, shared by validation and the UI. */
   const LIMITS = {
@@ -34,6 +36,8 @@
     activeSec: [1, 3600],
     inactiveSec: [1, 7200],
     size: [12, 72],
+    lineSize: [50, 200],
+    supporterSpeed: [20, 600],
     offsetX: [0, 800],
     offsetY: [0, 800],
   };
@@ -50,6 +54,10 @@
     anchor: 'bottom',
     align: 'left',
     size: 24,
+    /** Each line's own size, in percent of its normal size. */
+    nameSize: 100,
+    locationSize: 100,
+    infoSize: 100,
     offsetX: 64,
     offsetY: 64,
     colorFrom: '#6200EA',
@@ -62,6 +70,30 @@
   };
 
   const EMPTY_CONTENT = { name: '', location: '', info: '' };
+
+  /** The sliding supporter line. The supporters themselves come from supporters/supporters.js. */
+  const DEFAULT_SUPPORTERS = {
+    title: 'Pasākumu atbalsta',
+    view: 'logos',
+    /** Pixels per second. */
+    speed: 120,
+    size: 24,
+    anchor: 'bottom',
+    offsetY: 0,
+    colorFrom: '#4A0E78',
+    colorTo: '#F23DE0',
+    textColor: '#FFFFFF',
+    /** Ids of supporters from the list that are left out. */
+    hidden: ['urdt'],
+    /** More names, one per line, shown after the list. */
+    extra: '',
+    /** Show what each supporter does under its name or next to its logo. */
+    showDescriptions: true,
+    /** Show the supporter's web address (codestack.lv) where it has one. */
+    showWeb: true,
+    /** Supporter id -> description typed in the panel; replaces the one from descriptions.js. */
+    descriptions: {},
+  };
 
   // ---- coercion helpers ---------------------------------------------------
 
@@ -115,6 +147,9 @@
       anchor: oneOf(source.anchor, ANCHORS, DEFAULT_LOOK.anchor),
       align: oneOf(source.align, ALIGNMENTS, DEFAULT_LOOK.align),
       size: number(source.size, DEFAULT_LOOK.size, LIMITS.size),
+      nameSize: number(source.nameSize, DEFAULT_LOOK.nameSize, LIMITS.lineSize),
+      locationSize: number(source.locationSize, DEFAULT_LOOK.locationSize, LIMITS.lineSize),
+      infoSize: number(source.infoSize, DEFAULT_LOOK.infoSize, LIMITS.lineSize),
       offsetX: number(source.offsetX, DEFAULT_LOOK.offsetX, LIMITS.offsetX),
       offsetY: number(source.offsetY, DEFAULT_LOOK.offsetY, LIMITS.offsetY),
       colorFrom: color(source.colorFrom, DEFAULT_LOOK.colorFrom),
@@ -124,6 +159,32 @@
       facets: bool(source.facets, DEFAULT_LOOK.facets),
       nameFont: text(source.nameFont, DEFAULT_LOOK.nameFont, 80),
       infoFont: text(source.infoFont, DEFAULT_LOOK.infoFont, 80),
+    };
+  }
+
+  function normalizeSupporters(raw) {
+    const source = isObject(raw) ? raw : {};
+    const base = DEFAULT_SUPPORTERS;
+    const hidden = Array.isArray(source.hidden) ? source.hidden : base.hidden;
+    const descriptions = {};
+    Object.keys(isObject(source.descriptions) ? source.descriptions : {}).slice(0, 200).forEach((id) => {
+      if (typeof source.descriptions[id] === 'string') descriptions[id.slice(0, 60)] = source.descriptions[id].slice(0, 120);
+    });
+    return {
+      title: text(source.title, base.title, 80),
+      view: oneOf(source.view, SUPPORTER_VIEWS, base.view),
+      speed: number(source.speed, base.speed, LIMITS.supporterSpeed),
+      size: number(source.size, base.size, LIMITS.size),
+      anchor: oneOf(source.anchor, ANCHORS, base.anchor),
+      offsetY: number(source.offsetY, base.offsetY, LIMITS.offsetY),
+      colorFrom: color(source.colorFrom, base.colorFrom),
+      colorTo: color(source.colorTo, base.colorTo),
+      textColor: color(source.textColor, base.textColor),
+      hidden: hidden.filter((id) => typeof id === 'string' && id).slice(0, 200).map((id) => id.slice(0, 60)),
+      extra: text(source.extra, base.extra, 4000),
+      showDescriptions: bool(source.showDescriptions, base.showDescriptions),
+      showWeb: bool(source.showWeb, base.showWeb),
+      descriptions,
     };
   }
 
@@ -192,6 +253,7 @@
         showPreview: bool(settings.showPreview, true),
         hotkeys: bool(settings.hotkeys, false),
       },
+      supporters: normalizeSupporters(source.supporters),
       lowerThirds,
     };
   }
@@ -218,9 +280,11 @@
     STYLES,
     STYLE_PALETTES,
     ANCHORS,
+    SUPPORTER_VIEWS,
     LIMITS,
     DEFAULT_TIMING,
     DEFAULT_LOOK,
+    DEFAULT_SUPPORTERS,
     EMPTY_CONTENT,
     createId,
     createState,

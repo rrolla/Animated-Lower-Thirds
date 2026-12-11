@@ -53,11 +53,15 @@ body {
   --lt-name-font: 'Poppins', system-ui, sans-serif;
   --lt-info-font: 'Open Sans', system-ui, sans-serif;
   --lt-duration: 3000ms;
+  /* each line's own size: 1 = normal */
+  --lt-name-zoom: 1;
+  --lt-location-zoom: 1;
+  --lt-info-zoom: 1;
 
   /* text sizes, as multiples of --lt-size */
-  --lt-name-scale: 1.9;
-  --lt-location-scale: 0.7;
-  --lt-info-scale: 1.1;
+  --lt-name-scale: calc(1.9 * var(--lt-name-zoom));
+  --lt-location-scale: calc(0.7 * var(--lt-location-zoom));
+  --lt-info-scale: calc(1.1 * var(--lt-info-zoom));
 
   /* layout, in em of --lt-size */
   --lt-pad-top: 0.6em;
@@ -658,4 +662,176 @@ body {
 
 .lt.is-visible .lt__info {
   transition-delay: var(--lt-in-info-delay);
+}
+
+/* ---- supporter line ------------------------------------------------------- */
+
+/*
+ * A band across the whole width with the supporters sliding through it.
+ * Built and timed in js/source/ticker.js. Sized in em of --tk-size.
+ */
+.tk {
+  /* set from the panel */
+  --tk-size: 24px;
+  --tk-offset-y: 0px;
+  --tk-from: #4a0e78;
+  --tk-to: #f23de0;
+  --tk-text: #ffffff;
+
+  --tk-night: rgba(20, 3, 31, 0.9);
+  --tk-slide: 800ms; /* keep in sync with SLIDE_MS in ticker.js */
+  --tk-hidden: translateY(110%);
+
+  position: absolute;
+  right: 0;
+  bottom: var(--tk-offset-y);
+  left: 0;
+  z-index: 100;
+  display: flex;
+  height: 3.4em;
+  box-sizing: border-box;
+  border-top: 0.12em solid var(--tk-to);
+  background: linear-gradient(to right, var(--tk-from), var(--tk-night) 38%, var(--tk-night));
+  color: var(--tk-text);
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: var(--tk-size);
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: var(--tk-hidden);
+  transition:
+    opacity var(--tk-slide) ease,
+    transform var(--tk-slide) cubic-bezier(0.19, 0.76, 0.32, 1);
+}
+
+.tk--top {
+  --tk-hidden: translateY(-110%);
+  top: var(--tk-offset-y);
+  bottom: auto;
+  border-top: 0;
+  border-bottom: 0.12em solid var(--tk-to);
+}
+
+.tk.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.tk.is-idle {
+  display: none;
+}
+
+.tk.is-resetting {
+  transition: none;
+}
+
+.tk__label {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 2.2em 0 1.6em;
+  background: linear-gradient(100deg, var(--tk-from), var(--tk-to));
+  -webkit-clip-path: polygon(0 0, 100% 0, calc(100% - 1em) 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1em) 100%, 0 100%);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0.04em 0.1em rgba(0, 0, 0, 0.5);
+  text-transform: uppercase;
+}
+
+.tk__viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5em, #000 calc(100% - 2.5em), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 2.5em, #000 calc(100% - 2.5em), transparent);
+}
+
+.tk__track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: tk-slide var(--tk-time, 60s) linear infinite;
+  will-change: transform;
+}
+
+@keyframes tk-slide {
+  to {
+    transform: translateX(var(--tk-shift, -50%));
+  }
+}
+
+.tk__set {
+  flex: none;
+  display: flex;
+}
+
+.tk__entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0 1.7em;
+}
+
+/* a small diamond between supporters */
+.tk__entry::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -0.13em;
+  width: 0.26em;
+  height: 0.26em;
+  margin-top: -0.13em;
+  background: var(--tk-to);
+  transform: rotate(45deg);
+}
+
+.tk__logo {
+  width: auto;
+  max-width: 8em;
+  height: calc(2.5em * var(--tk-logo-scale, 1));
+  max-height: 2.9em;
+  border-radius: 0.12em;
+  object-fit: contain;
+}
+
+/* one-colour logos drawn for a light page: show them in white */
+.tk__logo--mono {
+  filter: brightness(0) invert(1);
+}
+
+.tk__words {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.28em;
+}
+
+/* what the supporter does */
+.tk__about {
+  font-family: 'Open Sans', system-ui, sans-serif;
+  font-size: 0.68em;
+  letter-spacing: 0.02em;
+}
+
+.tk__text {
+  opacity: 0.78;
+}
+
+/* the supporter's web address, after the description */
+.tk__web {
+  color: var(--tk-to);
+  font-weight: 700;
+  filter: brightness(1.25);
+}
+
+.tk__text + .tk__web {
+  margin-left: 0.9em;
+}
+
+.tk__name {
+  font-size: 1.05em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }

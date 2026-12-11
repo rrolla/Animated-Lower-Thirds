@@ -4,7 +4,7 @@
  *   state     saved settings and content (see shared/model.js)
  *   runtimes  per lower third: switched on? which timing phase? (never saved,
  *             so nothing goes on air by itself when OBS starts)
- *   view      panel-only UI state
+ *   view      panel-only UI state, and whether the supporter line is on
  *
  * The store saves `state`, runs the timing, and pushes what should be drawn to
  * the browser source whenever anything relevant changes.
@@ -39,9 +39,17 @@
       now: Date.now(),
       focusedId: state.lowerThirds[0].id,
       previewReplay: 0,
+      supportersOn: false,
       sourceSeenAt: 0,
       saveError: '',
     });
+
+    /** From supporters/supporters.js, written by `npm run supporters`. */
+    const supporterData = Object.assign({ supporters: [] }, globalThis.ALT_SUPPORTERS);
+    // The order is kept by hand in supporters/descriptions.js.
+    supporterData.supporters = output.orderSupporters(supporterData.supporters, globalThis.ALT_SUPPORTER_ORDER);
+    /** From supporters/descriptions.js, edited by hand. */
+    const supporterDescriptions = globalThis.ALT_SUPPORTER_DESCRIPTIONS || {};
 
     // ---- lookups ----------------------------------------------------------
 
@@ -119,11 +127,22 @@
       view.previewReplay += 1;
     }
 
+    // ---- supporter line ---------------------------------------------------
+
+    function toggleSupporters() {
+      view.supportersOn = !view.supportersOn;
+    }
+
+    function focusSupporters() {
+      view.focusedId = output.SUPPORTERS_FOCUS;
+    }
+
     // ---- backup -----------------------------------------------------------
 
     function replaceState(next) {
       Object.keys(runtimes).forEach((id) => delete runtimes[id]);
       Object.assign(state, next);
+      view.supportersOn = false;
       view.focusedId = state.lowerThirds[0].id;
       tick();
     }
@@ -152,11 +171,15 @@
 
     // ---- hotkeys ----------------------------------------------------------
 
-    /** Actions: "master", "toggle:N", "next:N", "preset:N:M" (N, M start at 1). */
+    /** Actions: "master", "supporters", "toggle:N", "next:N", "preset:N:M" (N, M start at 1). */
     function handleHotkey(action) {
       const [command, first, second] = String(action).split(':');
       if (command === 'master') {
         toggleOutput();
+        return;
+      }
+      if (command === 'supporters') {
+        toggleSupporters();
         return;
       }
       const lowerThird = state.lowerThirds[Number(first) - 1];
@@ -187,9 +210,21 @@
       return output.buildPreviewItems(state, view.focusedId, view.previewReplay);
     }
 
+    function liveMessage() {
+      const ticker = output.buildTicker(state, supporterData.supporters, state.live && view.supportersOn, supporterDescriptions);
+      return { type: 'render', items: liveItems(), ticker };
+    }
+
+    function previewMessage() {
+      const focused = view.focusedId === output.SUPPORTERS_FOCUS;
+      const ticker = output.buildTicker(state, supporterData.supporters, focused, supporterDescriptions);
+      ticker.replay = view.previewReplay;
+      return { type: 'preview', items: previewItems(), ticker };
+    }
+
     function publishAll() {
-      link.send({ type: 'render', items: liveItems() });
-      link.send({ type: 'preview', items: previewItems() });
+      link.send(liveMessage());
+      link.send(previewMessage());
     }
 
     let saveTimer = null;
@@ -206,8 +241,8 @@
     }
 
     function start() {
-      Vue.watch(liveItems, (items) => link.send({ type: 'render', items }));
-      Vue.watch(previewItems, (items) => link.send({ type: 'preview', items }));
+      Vue.watch(liveMessage, (message) => link.send(message));
+      Vue.watch(previewMessage, (message) => link.send(message));
       Vue.watch(
         state,
         () => {
@@ -253,6 +288,10 @@
       loadPreset,
       loadNextPreset,
       replayPreview,
+      supporterData,
+      supporterDescriptions,
+      toggleSupporters,
+      focusSupporters,
       exportText,
       importText,
       resetAll,

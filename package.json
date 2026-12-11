@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "node dev/server.js",
+    "supporters": "node dev/update-supporters.js",
     "test": "node --test test/*.test.js"
   },
   "engines": {

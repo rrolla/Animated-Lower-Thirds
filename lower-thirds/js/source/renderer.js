@@ -90,6 +90,9 @@
 
     const style = root.style;
     style.setProperty('--lt-size', look.size + 'px');
+    style.setProperty('--lt-name-zoom', String(look.nameSize / 100));
+    style.setProperty('--lt-location-zoom', String(look.locationSize / 100));
+    style.setProperty('--lt-info-zoom', String(look.infoSize / 100));
     style.setProperty('--lt-offset-x', look.offsetX + 'px');
     style.setProperty('--lt-offset-y', look.offsetY + 'px');
     style.setProperty('--lt-from', look.colorFrom);
