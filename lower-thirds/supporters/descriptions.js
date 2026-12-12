@@ -18,6 +18,7 @@ window.ALT_SUPPORTER_ORDER = [
   'devs',
   'otanku-gardumi',
   'perle',
+  'eb-lashes-brows',
   'urdt',
   'rolebridal',
 ];
@@ -37,6 +38,7 @@ window.ALT_SUPPORTER_DESCRIPTIONS = {
   'codestack': 'Mājaslapas, e-veikali un gudrās mājas risinājumi',
   'otanku-gardumi': 'Kūkas, cepumi un maize – svaigi ik dienu',
   'perle': 'Frizētava Grobiņā – griezumi, krāsošana, frizūras',
+  'eb-lashes-brows': 'Skropstu pieaudzēšana un uzacu veidošana',
   'rolebridal': 'Kāzu kleitas un aksesuāri tavām sapņu kāzām',
   'devs': 'Programmatūras izstrāde jūsu biznesam',
 };

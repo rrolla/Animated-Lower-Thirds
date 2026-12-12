@@ -1,7 +1,7 @@
 // Written by "npm run supporters" (dev/update-supporters.js). Do not edit by hand.
 window.ALT_SUPPORTERS = {
   "source": "https://aiziet.disconakts.lv",
-  "fetchedAt": "2026-12-11",
+  "fetchedAt": "2026-12-12",
   "supporters": [
     {
       "id": "dkn",
@@ -98,6 +98,14 @@ window.ALT_SUPPORTERS = {
       "logo": "supporters/logos/devs.svg",
       "scale": 1,
       "mono": false
+    },
+    {
+      "id": "eb-lashes-brows",
+      "name": "EB Lashes and Brows",
+      "web": "",
+      "logo": "supporters/logos/eb-lashes-brows.png",
+      "scale": 1.15,
+      "mono": true
     }
   ]
 };
